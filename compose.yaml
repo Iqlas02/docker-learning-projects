@@ -1,0 +1,42 @@
+services:
+  database:
+    image: postgres:17-alpine
+    container_name: task-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: taskdb
+      POSTGRES_USER: taskuser
+      POSTGRES_PASSWORD: localdevpassword
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - task-network
+
+  backend:
+    build: .
+    container_name: task-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: database
+      POSTGRES_DB: taskdb
+      POSTGRES_USER: taskuser
+      POSTGRES_PASSWORD: localdevpassword
+    ports:
+      - "8000:8000"
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - task-network
+
+volumes:
+  postgres-data:
+
+networks:
+  task-network:
+    driver: bridge
