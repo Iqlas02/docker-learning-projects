@@ -4,3 +4,9 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Local Compose secrets
+project-2-data-processing-platform/secrets/
+
+# Node.js dependencies
+**/node_modules/
